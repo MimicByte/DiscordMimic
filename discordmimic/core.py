@@ -54,6 +54,7 @@ class DiscordMimic(Client):
         self.database = None
         self.extensions = None
         self.storage = "discordmimic/data/storage/"
+        self._loaded_config_extensions = set()
 
     @listen()
     async def on_ready(self):
@@ -62,4 +63,15 @@ class DiscordMimic(Client):
 
         enabled_extensions = self.config["extensions"].get("enabled", [])
         for extension in enabled_extensions:
-            self.load_extension("discordmimic.data.extensions." + extension)
+            if extension in self._loaded_config_extensions:
+                continue
+            # Load each extension on its own: one broken extension (a bad
+            # import, a missing package) must not stop the rest from loading.
+            # A failed one is not marked loaded, so the Ready that follows a
+            # gateway reconnect tries it again.
+            try:
+                self.load_extension("discordmimic.data.extensions." + extension)
+            except Exception:
+                self.logger.exception(f"Failed to load extension {extension}")
+                continue
+            self._loaded_config_extensions.add(extension)
