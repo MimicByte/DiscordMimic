@@ -1,10 +1,10 @@
 import logging
 
 from interactions import (
+    MISSING,
     Client,
     Intents,
     listen,
-    MISSING,
 )
 
 

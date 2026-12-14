@@ -1,10 +1,10 @@
 # Module Imports
+import glob
 import os
-import tomllib
 import shutil
 import subprocess
 import sys
-import glob
+import tomllib
 
 
 def main():
